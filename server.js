@@ -276,6 +276,20 @@ app.post('/api/orders', auth.requireCustomer, async (req, res) => {
   }
 });
 
+app.post('/api/orders/:id/cancel', auth.requireCustomer, async (req, res) => {
+  try {
+    const r = await db.query('SELECT * FROM orders WHERE id = $1 AND customer_id = $2', [req.params.id, req.user.id]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Order not found.' });
+    const o = r.rows[0];
+    if (o.status !== 'new') return res.status(400).json({ error: 'Only a new order can be cancelled.' });
+    const upd = await db.query("UPDATE orders SET status = 'cancelled' WHERE id = $1 RETURNING *", [o.id]);
+    const settings = await getSettings();
+    res.json({ ok: true, order: withWhatsApp(upd.rows[0], settings.whatsapp) });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not cancel the order. Please try again.' });
+  }
+});
+
 app.get('/api/orders/mine', auth.requireCustomer, async (req, res) => {
   try {
     const settings = await getSettings();

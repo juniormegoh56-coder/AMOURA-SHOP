@@ -362,8 +362,9 @@ async function placeOrder(e) {
     saveCart();
     renderCart();
     closeCart();
-    $('#doneOrderNumber').textContent = r.order.order_number;
-    $('#doneWhatsappBtn').href = r.order.whatsapp_url;
+    const doneNum = (r.order && r.order.order_number) || (r.order && r.order.id ? 'AE-' + (1000 + r.order.id) : '');
+    $('#doneOrderNumber').textContent = doneNum || '—';
+    $('#doneWhatsappBtn').href = (r.order && r.order.whatsapp_url) || '#';
     showModal('#orderDoneModal');
   } catch (err) {
     setMsg('#checkoutMsg', err.message);
@@ -442,6 +443,20 @@ function orderCard(o, isOwner) {
     wa.rel = 'noopener';
     wa.textContent = 'Chat about this order';
     actions.appendChild(wa);
+    if (o.status === 'new') {
+      const cancel = document.createElement('button');
+      cancel.className = 'btn outline small';
+      cancel.textContent = 'Cancel this order';
+      cancel.onclick = async () => {
+        if (!confirm('Cancel this order?')) return;
+        try {
+          await api('/api/orders/' + o.id + '/cancel', { method: 'POST' });
+          toast('Order ' + o.order_number + ' cancelled.');
+          loadMyOrders();
+        } catch (err) { toast(err.message); }
+      };
+      actions.appendChild(cancel);
+    }
   }
   return card;
 }
@@ -631,6 +646,14 @@ function init() {
   // Modals: close buttons and backdrop clicks.
   $$('[data-close]').forEach((b) => {
     b.onclick = () => hideModal('#' + b.dataset.close);
+  });
+  // Safety net: delegated close for any [data-close] button, plus Escape key.
+  document.addEventListener('click', (e) => {
+    const closer = e.target && e.target.closest ? e.target.closest('[data-close]') : null;
+    if (closer) hideModal('#' + closer.dataset.close);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') $$('.modal-backdrop').forEach((bd) => { bd.hidden = true; });
   });
   $$('.modal-backdrop').forEach((bd) => {
     bd.addEventListener('click', (e) => { if (e.target === bd) bd.hidden = true; });
