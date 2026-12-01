@@ -418,7 +418,9 @@ app.put('/api/admin/settings', auth.requireOwner, async (req, res) => {
 });
 
 // ---------- Front-end ----------
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: (res) => { res.setHeader('Cache-Control', 'no-store'); }
+}));
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
