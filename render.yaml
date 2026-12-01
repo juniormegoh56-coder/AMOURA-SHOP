@@ -1,0 +1,27 @@
+# Render Blueprint for Amoura Beauty Express
+# Deploy with: connect this repo to Render, or "New +" > "Blueprint" and pick the repo.
+# Free tier: web service sleeps after inactivity (wakes in about a minute).
+# NOTE: Render's free PostgreSQL databases expire after 90 days. Before then,
+# upgrade the database or export the data, or the shop's products/accounts/orders
+# will be lost. See README.md.
+services:
+  - type: web
+    name: amoura-beauty-express
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: amoura-db
+          property: connectionString
+
+databases:
+  - name: amoura-db
+    plan: free

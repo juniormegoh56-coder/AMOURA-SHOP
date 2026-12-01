@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amoura Beauty Express — Clothes, Bedspreads &amp; Fabrics</title>
+<meta name="description" content="Amoura Beauty Express — beautiful clothes, bedspreads and cotton fabrics. Order online and chat with the shop on WhatsApp.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand" id="brandHome">
+      <div class="brand-mark">A</div>
+      <div>
+        <div class="brand-name">Amoura Beauty Express</div>
+        <div class="brand-tag" id="shopTagline">Clothes • Bedspreads • Fabrics</div>
+      </div>
+    </div>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Search clothes, bedspreads, fabrics…" aria-label="Search products">
+    </div>
+    <nav class="topnav">
+      <button class="nav-btn" data-nav="shop">Shop</button>
+      <button class="nav-btn" data-nav="orders" id="navOrdersBtn" hidden>My orders</button>
+      <button class="nav-btn cart-btn" data-nav="cart" id="navCartBtn">Cart <span class="cart-count" id="cartCount">0</span></button>
+      <span id="authArea"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- SHOP VIEW -->
+  <section id="view-shop">
+    <div class="hero">
+      <h1>Beautiful clothes, bedspreads &amp; fabrics</h1>
+      <p id="heroText">Quality pieces for you and your home — order online and we will confirm payment and delivery with you on WhatsApp.</p>
+    </div>
+    <div class="chips" id="categoryChips">
+      <button class="chip active" data-cat="">All</button>
+      <button class="chip" data-cat="Clothes">Clothes</button>
+      <button class="chip" data-cat="Bedspreads">Bedspreads</button>
+      <button class="chip" data-cat="Fabrics &amp; Cotton">Fabrics &amp; Cotton</button>
+    </div>
+    <div id="shopEmpty" class="empty" hidden>
+      <div class="empty-title">No products yet</div>
+      <p>The shop is getting ready. Please check back soon — new products are on the way.</p>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </section>
+
+  <!-- MY ORDERS VIEW -->
+  <section id="view-orders" hidden>
+    <h2 class="page-title">My orders</h2>
+    <div id="myOrdersEmpty" class="empty" hidden>
+      <div class="empty-title">You have no orders yet</div>
+      <p>When you place an order it will show here, and you can chat with the shop about it on WhatsApp.</p>
+    </div>
+    <div id="myOrdersList" class="orders-list"></div>
+  </section>
+
+  <!-- MANAGE VIEW (owner only) -->
+  <section id="view-manage" hidden>
+    <h2 class="page-title">Manage shop</h2>
+    <p class="muted">Only you can see this page. Add products, see orders and change shop settings.</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="products">Products</button>
+      <button class="tab" data-tab="orders">Orders <span class="badge" id="ownerOrderCount">0</span></button>
+      <button class="tab" data-tab="settings">Shop settings</button>
+    </div>
+
+    <div id="tab-products">
+      <div class="manage-bar">
+        <button class="btn primary" id="addProductBtn">+ Add product</button>
+      </div>
+      <div id="manageEmpty" class="empty" hidden>
+        <div class="empty-title">No products yet</div>
+        <p>Tap “Add product” to post your first product — a photo, a name and a price.</p>
+      </div>
+      <div id="manageProductList" class="manage-list"></div>
+    </div>
+
+    <div id="tab-orders" hidden>
+      <div id="ownerOrdersEmpty" class="empty" hidden>
+        <div class="empty-title">No orders yet</div>
+        <p>When a customer places an order it will appear here.</p>
+      </div>
+      <div id="ownerOrdersList" class="orders-list"></div>
+    </div>
+
+    <div id="tab-settings" hidden>
+      <form id="settingsForm" class="card form">
+        <label>Shop tagline
+          <input type="text" id="setTagline" maxlength="120" placeholder="e.g. Beautiful clothes for every day">
+        </label>
+        <label>WhatsApp number for orders
+          <input type="tel" id="setWhatsapp" placeholder="2348162370372">
+          <small>Customers’ orders and chats go to this number. Use the full international number without the + sign.</small>
+        </label>
+        <label>Usual currency
+          <select id="setCurrency">
+            <option value="NGN">NGN — Naira (₦)</option>
+            <option value="USD">USD — US Dollar ($)</option>
+            <option value="GBP">GBP — British Pound (£)</option>
+            <option value="CAD">CAD — Canadian Dollar ($)</option>
+          </select>
+        </label>
+        <button class="btn primary" type="submit">Save settings</button>
+        <div class="form-msg" id="settingsMsg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact card">
+    <h2>Questions? Talk to the shop</h2>
+    <p>Ask about a product, sizes, delivery or payment — we reply on WhatsApp.</p>
+    <div class="contact-actions">
+      <a class="btn whatsapp" id="contactWhatsapp" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <a class="btn outline" id="contactCall" href="#">Call the shop</a>
+    </div>
+    <p class="muted small" id="contactNumber"></p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>© Amoura Beauty Express</span>
+    <button class="owner-link" id="ownerLink">Shop owner? Log in here</button>
+  </div>
+</footer>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="modal-backdrop" id="productModal" hidden>
+  <div class="modal">
+    <button class="modal-close" data-close="productModal">×</button>
+    <div class="product-detail" id="productDetail"></div>
+  </div>
+</div>
+
+<!-- AUTH MODAL (customers) -->
+<div class="modal-backdrop" id="authModal" hidden>
+  <div class="modal small">
+    <button class="modal-close" data-close="authModal">×</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth="login">Log in</button>
+      <button class="auth-tab" data-auth="register">Create account</button>
+    </div>
+    <form id="loginForm" class="form">
+      <label>Email
+        <input type="email" id="loginEmail" required placeholder="you@gmail.com" autocomplete="email">
+      </label>
+      <label>Password
+        <input type="password" id="loginPassword" required placeholder="Your password" autocomplete="current-password">
+      </label>
+      <button class="btn primary block" type="submit">Log in</button>
+      <div class="form-msg" id="loginMsg"></div>
+    </form>
+    <form id="registerForm" class="form" hidden>
+      <label>Your name
+        <input type="text" id="regName" required placeholder="Your full name" autocomplete="name">
+      </label>
+      <label>Email
+        <input type="email" id="regEmail" required placeholder="you@gmail.com" autocomplete="email">
+      </label>
+      <label>Password
+        <input type="password" id="regPassword" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password">
+      </label>
+      <button class="btn primary block" type="submit">Create my account</button>
+      <div class="form-msg" id="registerMsg"></div>
+      <p class="muted small">Your account is free. You need it to place an order.</p>
+    </form>
+  </div>
+</div>
+
+<!-- OWNER MODAL -->
+<div class="modal-backdrop" id="ownerModal" hidden>
+  <div class="modal small">
+    <button class="modal-close" data-close="ownerModal">×</button>
+    <div id="ownerSetupWrap" hidden>
+      <h3 class="modal-title">Set up the owner account</h3>
+      <p class="muted">This is a one-time setup. Only this login can manage the shop — keep the password safe and do not share it.</p>
+      <form id="ownerSetupForm" class="form">
+        <label>Your name
+          <input type="text" id="ownerSetupName" placeholder="Your name">
+        </label>
+        <label>Owner email
+          <input type="email" id="ownerSetupEmail" required placeholder="you@gmail.com" autocomplete="email">
+        </label>
+        <label>Owner password
+          <input type="password" id="ownerSetupPassword" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password">
+        </label>
+        <button class="btn primary block" type="submit">Create owner account</button>
+        <div class="form-msg" id="ownerSetupMsg"></div>
+      </form>
+    </div>
+    <div id="ownerLoginWrap" hidden>
+      <h3 class="modal-title">Owner log in</h3>
+      <form id="ownerLoginForm" class="form">
+        <label>Owner email
+          <input type="email" id="ownerLoginEmail" required placeholder="you@gmail.com" autocomplete="email">
+        </label>
+        <label>Password
+          <input type="password" id="ownerLoginPassword" required placeholder="Your password" autocomplete="current-password">
+        </label>
+        <button class="btn primary block" type="submit">Log in as owner</button>
+        <div class="form-msg" id="ownerLoginMsg"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT FORM MODAL (owner) -->
+<div class="modal-backdrop" id="productFormModal" hidden>
+  <div class="modal">
+    <button class="modal-close" data-close="productFormModal">×</button>
+    <h3 class="modal-title" id="productFormTitle">Add product</h3>
+    <form id="productForm" class="form">
+      <input type="hidden" id="pfId">
+      <label>Photo
+        <input type="file" id="pfPhoto" accept="image/*">
+        <small>Choose a clear photo of the product. It will be resized to fit the shop.</small>
+      </label>
+      <div id="pfPreview" class="photo-preview" hidden><img id="pfPreviewImg" alt="Product photo preview"></div>
+      <label>Product name
+        <input type="text" id="pfName" required placeholder="e.g. Ankara midi dress">
+      </label>
+      <div class="form-row">
+        <label>Price
+          <input type="number" id="pfPrice" required min="0" step="0.01" placeholder="e.g. 15000">
+        </label>
+        <label>Currency
+          <select id="pfCurrency">
+            <option value="NGN">NGN (₦)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CAD">CAD ($)</option>
+          </select>
+        </label>
+      </div>
+      <label>Category
+        <select id="pfCategory">
+          <option value="Clothes">Clothes</option>
+          <option value="Bedspreads">Bedspreads</option>
+          <option value="Fabrics &amp; Cotton">Fabrics &amp; Cotton</option>
+        </select>
+      </label>
+      <label>Description
+        <textarea id="pfDescription" rows="3" placeholder="Tell customers about this product…"></textarea>
+      </label>
+      <div class="form-row">
+        <label>Sizes
+          <input type="text" id="pfSizes" placeholder="e.g. S, M, L, XL">
+        </label>
+        <label>Colours
+          <input type="text" id="pfColours" placeholder="e.g. Red, Blue, White">
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="pfSoldOut"> Mark as sold out</label>
+      <button class="btn primary block" type="submit" id="pfSubmit">Save product</button>
+      <div class="form-msg" id="productFormMsg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+<aside class="drawer" id="cartDrawer" hidden>
+  <div class="drawer-head">
+    <h3>Your cart</h3>
+    <button class="modal-close" id="cartClose">×</button>
+  </div>
+  <div id="cartEmpty" class="empty">
+    <div class="empty-title">Your cart is empty</div>
+    <p>Add products from the shop to see them here.</p>
+  </div>
+  <div id="cartItems"></div>
+  <div id="cartFooter" hidden>
+    <div class="cart-total"><span>Total</span><strong id="cartTotal"></strong></div>
+    <div id="cartLoginPrompt" hidden>
+      <p class="muted">Please log in or create a free account to place your order.</p>
+      <button class="btn primary block" id="cartLoginBtn" type="button">Log in / Create account</button>
+    </div>
+    <form id="checkoutForm" class="form">
+      <label>Your name
+        <input type="text" id="coName" required placeholder="Your full name">
+      </label>
+      <label>Phone number
+        <input type="tel" id="coPhone" required placeholder="e.g. 0803 123 4567">
+      </label>
+      <label>Delivery address
+        <textarea id="coAddress" rows="2" required placeholder="House, street, area, city"></textarea>
+      </label>
+      <p class="muted small">No card payment here. The shop will confirm your order and arrange payment and delivery with you on WhatsApp.</p>
+      <button class="btn primary block" type="submit">Place order</button>
+      <div class="form-msg" id="checkoutMsg"></div>
+    </form>
+  </div>
+</aside>
+
+<!-- ORDER CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="orderDoneModal" hidden>
+  <div class="modal small">
+    <button class="modal-close" data-close="orderDoneModal">×</button>
+    <div class="order-done">
+      <div class="done-tick">✓</div>
+      <h3>Order placed!</h3>
+      <p>Your order number is <strong id="doneOrderNumber"></strong>.</p>
+      <p class="muted">The shop will confirm it and arrange payment and delivery with you.</p>
+      <a class="btn whatsapp block" id="doneWhatsappBtn" href="#" target="_blank" rel="noopener">Send this order on WhatsApp</a>
+      <button class="btn outline block" id="doneViewOrders">View my orders</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
